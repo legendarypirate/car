@@ -1,36 +1,157 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Car Selling Website - Mongolia
+
+A comprehensive car selling website built with Next.js, featuring an admin panel with shadcn/ui, PostgreSQL database, and Cloudinary image uploads.
+
+## Features
+
+### Public Website
+- Browse car listings with search and filters
+- View detailed car information with image galleries
+- Contact sellers through inquiry forms
+- Responsive design with modern UI
+- Bilingual support (English/Mongolian)
+
+### Admin Panel
+- Secure authentication system
+- Dashboard with statistics
+- Complete CRUD operations for car listings
+- Image upload and management via Cloudinary
+- Inquiry management
+- User management
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **UI Components**: shadcn/ui
+- **Database**: PostgreSQL with Prisma ORM
+- **Image Storage**: Cloudinary
+- **Authentication**: NextAuth.js
+- **Styling**: Tailwind CSS
+- **Forms**: React Hook Form + Zod validation
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ 
+- PostgreSQL database
+- Cloudinary account
+
+### Installation
+
+1. Clone the repository and install dependencies:
+
+```bash
+npm install
+```
+
+2. Set up environment variables:
+
+Create a `.env` file in the root directory:
+
+```env
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/car_selling?schema=public"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="your-secret-key-here-generate-with-openssl-rand-base64-32"
+
+# Cloudinary
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME="your-cloud-name"
+CLOUDINARY_API_KEY="your-api-key"
+CLOUDINARY_API_SECRET="your-api-secret"
+```
+
+3. Set up the database:
+
+```bash
+# Generate Prisma client
+npm run db:generate
+
+# Run migrations
+npm run db:migrate
+
+# Seed database with admin user
+npm run db:seed
+```
+
+4. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Default Admin Credentials
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+After running the seed script:
+- **Email**: admin@carmongolia.com
+- **Password**: admin123
 
-## Learn More
+**⚠️ Important**: Change the default password after first login!
 
-To learn more about Next.js, take a look at the following resources:
+## Admin Panel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Access the admin panel at `/admin/login`:
+- Dashboard with statistics
+- Car management (create, edit, delete)
+- Inquiry management
+- User management
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+├── app/
+│   ├── admin/          # Admin panel pages
+│   ├── api/            # API routes
+│   ├── cars/           # Public car pages
+│   └── page.tsx        # Homepage
+├── components/
+│   ├── admin/          # Admin components
+│   ├── ui/             # shadcn/ui components
+│   └── ...             # Public components
+├── lib/
+│   ├── auth.ts         # NextAuth configuration
+│   ├── cloudinary.ts   # Cloudinary utilities
+│   └── prisma.ts       # Prisma client
+└── prisma/
+    ├── schema.prisma   # Database schema
+    └── seed.ts         # Database seed script
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Database Schema
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The application includes the following main models:
+- **User**: Admin and regular users
+- **Car**: Car listings with full details
+- **CarImage**: Images associated with cars
+- **Category**: Car categories (optional)
+- **Inquiry**: Customer inquiries for cars
+
+## API Routes
+
+### Public API
+- `GET /api/cars` - List cars with filters
+- `GET /api/cars/[id]` - Get car details
+- `POST /api/inquiries` - Submit inquiry
+
+### Admin API
+- `GET /api/admin/cars` - List all cars (admin)
+- `POST /api/admin/cars` - Create car
+- `PUT /api/admin/cars/[id]` - Update car
+- `DELETE /api/admin/cars/[id]` - Delete car
+- `POST /api/upload` - Upload image to Cloudinary
+
+## Deployment
+
+1. Set up a PostgreSQL database (e.g., Supabase, Railway, or Neon)
+2. Configure environment variables in your hosting platform
+3. Run migrations: `npm run db:migrate`
+4. Build the application: `npm run build`
+5. Deploy to Vercel, Netlify, or your preferred platform
+
+## License
+
+MIT

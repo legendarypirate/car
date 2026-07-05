@@ -1,0 +1,227 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  cars          Car[]
+  inquiries     Inquiry[]
+  
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  nameMn      String?
+  logo        String?
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  
+  models      Model[]
+  cars        Car[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("brands")
+}
+
+model Model {
+  id          String   @id @default(cuid())
+  name        String
+  nameMn      String?
+  brandId     String
+  brand       Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  isActive    Boolean  @default(true)
+  
+  cars        Car[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([brandId, name])
+  @@index([brandId])
+  @@map("models")
+}
+
+model Car {
+  id            String    @id @default(cuid())
+  title         String
+  titleMn       String?   // Mongolian title
+  description   String?   @db.Text
+  descriptionMn String?   @db.Text
+  make          String    // Keep for backward compatibility
+  model         String    // Keep for backward compatibility
+  brandId       String?
+  brand         Brand?    @relation(fields: [brandId], references: [id])
+  modelId       String?
+  carModel      Model?    @relation(fields: [modelId], references: [id])
+  year          Int
+  mileage       Int
+  price         Float
+  currency      String    @default("MNT") // Mongolian Tugrik
+  fuelType      FuelType
+  transmission  Transmission
+  bodyType      BodyType
+  color         String?
+  engineSize    String?
+  location      String?   // City/Province in Mongolia
+  phone         String?   // Contact phone number
+  status        CarStatus @default(ACTIVE)
+  featured      Boolean   @default(false)
+  
+  images        CarImage[]
+  inquiries     Inquiry[]
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  categoryId    String?
+  category      Category? @relation(fields: [categoryId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([status])
+  @@index([featured])
+  @@index([make, model])
+  @@index([price])
+  @@index([brandId])
+  @@index([modelId])
+  @@map("cars")
+}
+
+enum FuelType {
+  PETROL
+  DIESEL
+  ELECTRIC
+  HYBRID
+  LPG
+}
+
+enum Transmission {
+  MANUAL
+  AUTOMATIC
+  CVT
+}
+
+enum BodyType {
+  SEDAN
+  SUV
+  HATCHBACK
+  COUPE
+  WAGON
+  PICKUP
+  VAN
+  MINIVAN
+}
+
+enum CarStatus {
+  ACTIVE
+  SOLD
+  PENDING
+  DRAFT
+}
+
+model CarImage {
+  id          String   @id @default(cuid())
+  url         String
+  cloudinaryId String?
+  isPrimary   Boolean  @default(false)
+  order       Int      @default(0)
+  
+  carId       String
+  car         Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([carId])
+  @@map("car_images")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  nameMn      String?
+  slug        String   @unique
+  description String?  @db.Text
+  image       String?
+  
+  cars        Car[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("categories")
+}
+
+model Inquiry {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  message     String?  @db.Text
+  status      InquiryStatus @default(PENDING)
+  
+  carId       String
+  car         Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([carId])
+  @@index([status])
+  @@map("inquiries")
+}
+
+enum InquiryStatus {
+  PENDING
+  CONTACTED
+  CLOSED
+}
+
+model Contact {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  subject     String
+  message     String   @db.Text
+  status      ContactStatus @default(PENDING)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([status])
+  @@index([email])
+  @@map("contacts")
+}
+
+enum ContactStatus {
+  PENDING
+  RESPONDED
+  CLOSED
+}
